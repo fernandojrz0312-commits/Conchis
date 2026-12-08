@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tulipanes para Salali · Rompecabezas y Cuentos Ilustrados</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fondo ambiental suave estilo Apple Health / iOS 18 -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Encabezado principal -->
+    <header class="glass-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🌷</span>
+          <div>
+            <h1>Tulipanes para Salali</h1>
+            <p class="subtitle">Rompecabezas especiales y cuentos tiernos ilustrados hechos con cariño</p>
+          </div>
+        </div>
+
+        <div class="header-stats">
+          <div class="stat-pill" title="Rompecabezas completados">
+            <span>✨ Completados:</span>
+            <strong id="completedCount">0 / 18</strong>
+          </div>
+          <button id="soundToggleBtn" class="icon-pill-btn" type="button" title="Activar o silenciar efectos de sonido">
+            🔊 Sonido
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación principal entre los 2 apartados -->
+      <nav class="segmented-nav" aria-label="Apartados principales">
+        <button class="seg-btn active" data-section="puzzlesSection" type="button">
+          <span class="seg-num">1</span>
+          <span>🧩 Rompecabezas para Salali</span>
+        </button>
+        <button class="seg-btn" data-section="storiesSection" type="button">
+          <span class="seg-num">2</span>
+          <span>📖 Cuentos Tiernos Narrados</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         APARTADO 1: ROMPECABEZAS (TULIPANES, LEGO Y PORSCHE)
+         ========================================================= -->
+    <main id="puzzlesSection" class="section-panel active">
+      <!-- Vista Galería -->
+      <div id="puzzleGalleryView">
+        <div class="toolbar glass-card">
+          <div class="filter-pills" role="tablist" aria-label="Categorías de rompecabezas">
+            <button class="filter-pill active" data-category="all" type="button">Todos (18)</button>
+            <button class="filter-pill" data-category="tulipanes" type="button">🌷 Tulipanes para Salali (6)</button>
+            <button class="filter-pill" data-category="lego" type="button">🧱 LEGO (6)</button>
+            <button class="filter-pill" data-category="porsche" type="button">🏎️ Carritos Porsche (6)</button>
+          </div>
+
+          <label class="upload-pill" title="Sube una foto desde tu dispositivo para armarla">
+            <span>📸 Subir foto para Salali</span>
+            <input type="file" id="customImageInput" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <div id="puzzleGrid" class="puzzle-grid"></div>
+      </div>
+
+      <!-- Vista Tablero Interactivo de Rompecabezas -->
+      <div id="puzzlePlayView" class="hidden">
+        <div class="play-topbar glass-card">
+          <button id="backToGalleryBtn" class="secondary-btn" type="button">← Volver a la galería</button>
+
+          <div class="play-title-box">
+            <span id="playCategoryBadge" class="mini-badge">🌷 Tulipanes para Salali</span>
+            <h2 id="playPuzzleTitle">Ramo de Tulipanes para Salali</h2>
+            <p id="playDedicationText" class="dedication-line">Tulipanes especiales para Salali ✨</p>
+          </div>
+
+          <div class="play-controls">
+            <div class="difficulty-group" aria-label="Dificultad">
+              <button class="diff-btn active" data-grid="3" type="button">3×3 Fácil</button>
+              <button class="diff-btn" data-grid="4" type="button">4×4 Normal</button>
+              <button class="diff-btn" data-grid="5" type="button">5×5 Reto</button>
+            </div>
+            <div class="action-group">
+              <button id="toggleGuideBtn" class="tool-btn" type="button" title="Mostrar u ocultar imagen guía">👁️ Guía</button>
+              <button id="hintBtn" class="tool-btn" type="button" title="Acomodar una pieza automáticamente">💡 Pista</button>
+              <button id="shuffleBtn" class="tool-btn" type="button" title="Mezclar piezas restantes">🔀 Mezclar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-workspace">
+          <!-- Tablero donde se acomodan las piezas -->
+          <div class="board-column glass-card">
+            <div class="board-header-info">
+              <span id="piecesProgressLabel">Piezas acomodadas: 0 / 9</span>
+              <span class="tip-text">Arrastra cada pieza a su lugar o tócala y toca su casilla</span>
+            </div>
+
+            <div id="boardStage" class="board-stage">
+              <canvas id="guideCanvas" class="guide-canvas"></canvas>
+              <div id="boardSlots" class="board-slots"></div>
+              <div id="placedPiecesLayer" class="placed-pieces-layer"></div>
+
+              <!-- Capa de brillo final al completar -->
+              <div id="shineSweep" class="shine-sweep" aria-hidden="true"></div>
+              <div id="celebrationParticles" class="celebration-particles" aria-hidden="true"></div>
+            </div>
+
+            <!-- Banner de celebración cuando se completa y brilla -->
+            <div id="victoryBanner" class="victory-banner hidden">
+              <div class="victory-content">
+                <span class="victory-sparkle">✨🌷✨</span>
+                <h3 id="victoryHeading">¡Lo lograste! Imagen completa para Salali</h3>
+                <p id="victoryMessage">Estos tulipanes brillan con todo cariño para ti, Salali.</p>
+                <div class="victory-actions">
+                  <button id="replayShineBtn" class="secondary-btn" type="button">✨ Hacer brillar otra vez</button>
+                  <button id="nextPuzzleBtn" class="primary-btn" type="button">Siguiente rompecabezas →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bandeja de piezas por acomodar -->
+          <div class="tray-column glass-card">
+            <div class="tray-header">
+              <h3>Piezas por acomodar</h3>
+              <span id="remainingCountBadge" class="count-pill">9</span>
+            </div>
+            <div id="piecesTray" class="pieces-tray"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         APARTADO 2: CUENTOS BONITOS Y TIERNOS NARRADOS E ILUSTRADOS
+         ========================================================= -->
+    <section id="storiesSection" class="section-panel">
+      <div class="stories-intro glass-card">
+        <div>
+          <span class="mini-badge">📖 Segundo Apartado · Lectura Automática</span>
+          <h2>Cuentos Bonitos y Tiernos para Salali</h2>
+          <p>Elige un cuento: se leerá solo en voz alta párrafo por párrafo mientras aparecen ilustraciones mágicas de cada escena.</p>
+        </div>
+        <div class="voice-status-pill" id="voiceStatusPill">
+          <span class="pulse-dot"></span>
+          <span id="voiceStatusText">Listo para narrar</span>
+        </div>
+      </div>
+
+      <!-- Selector de 5 cuentos -->
+      <div id="storyCardsGrid" class="story-cards-grid"></div>
+
+      <!-- Teatro de narración automática con ilustraciones -->
+      <div id="storyTheater" class="story-theater glass-card">
+        <div class="theater-header">
+          <div>
+            <span id="storyThemeTag" class="mini-badge">🌷 Cuento de Tulipanes</span>
+            <h3 id="activeStoryTitle">El Jardín de los Tulipanes que Susurraban tu Nombre</h3>
+          </div>
+
+          <div class="narration-controls">
+            <button id="playStoryBtn" class="primary-btn" type="button">▶️ Escuchar cuento solo</button>
+            <button id="pauseStoryBtn" class="secondary-btn hidden" type="button">⏸️ Pausar</button>
+            <button id="restartStoryBtn" class="tool-btn" type="button">🔄 Reiniciar</button>
+            <button id="lullabyToggleBtn" class="tool-btn" type="button" title="Melodía ambiental suave">🎵 Melodía: No</button>
+            <select id="speechRateSelect" class="rate-select" aria-label="Velocidad de lectura">
+              <option value="0.85">0.85× Suave</option>
+              <option value="0.98" selected>1.0× Natural</option>
+              <option value="1.15">1.15× Ágil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="theater-body">
+          <!-- Escenario de imagen sincronizada -->
+          <div class="illustration-frame">
+            <canvas id="storyCanvas" width="800" height="460"></canvas>
+            <div class="scene-overlay-bar">
+              <span id="sceneStepBadge" class="scene-pill">Escena 1 de 4</span>
+              <span id="sceneCaptionText" class="scene-caption">Una estrellita cae sobre un jardín dormido...</span>
+            </div>
+          </div>
+
+          <!-- Texto del cuento que avanza solo -->
+          <div class="story-script-box">
+            <div class="script-header">
+              <span>Narración sincronizada</span>
+              <span class="script-hint">Toca cualquier párrafo para saltar a esa escena</span>
+            </div>
+            <div id="storyParagraphsList" class="story-paragraphs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="glass-footer">
+      <p>Hecho con mucho cariño · <strong>Tulipanes para Salali</strong> 🌷✨</p>
+    </footer>
+  </div>
+
+  <!-- Pieza flotante mientras se arrastra -->
+  <div id="dragGhost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
